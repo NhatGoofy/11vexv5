@@ -22,6 +22,8 @@ motor rightMotorC = motor(PORT3, ratio6_1, false);
 motor_group RightDriveSmart = motor_group(rightMotorA, rightMotorB,rightMotorC); // banh ben phai
 
 
+
+
 rotation fwdtrack= rotation(PORT12);       // tracking toa do
 
 

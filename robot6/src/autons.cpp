@@ -10,14 +10,12 @@
 
 void default_constants(){
    // Each constant set is in the form of (maxVoltage, kP, kI, kD, startI).
-  chassis.set_drive_constants(7, 0.5, 0, 2.9, 0.5);
+   chassis.set_drive_constants(7, 0.5, 0, 2.9, 0.5);
   chassis.set_heading_constants(6, 0.8, 0, 1.0, 0);
   chassis.set_turn_constants(12, 0.3, .03, 3, 15);
-  chassis.set_swing_constants(12, .3, .001, 2, 15);
-
   // Each exit condition set is in the form of (settle_error, settle_time, timeout).
-  chassis.set_drive_exit_conditions(1.5, 300, 1600);
-  chassis.set_turn_exit_conditions(1, 300, 2000);
+  chassis.set_drive_exit_conditions(1.5, 200, 1500);
+  chassis.set_turn_exit_conditions(1, 200, 2000);
   chassis.set_swing_exit_conditions(1, 300, 3000);
 }
 
@@ -30,7 +28,7 @@ void default_constants(){
 void odom_constants(){
   default_constants();
   chassis.heading_max_voltage = 12;
-  chassis.drive_max_voltage = 10;
+  chassis.drive_max_voltage = 7;
   chassis.drive_settle_error = 3;
   chassis.boomerang_lead = .5;
   chassis.drive_min_voltage = 0;
@@ -409,21 +407,73 @@ void point50(){
     wait(1, sec);
 }
 
+
 void point_70(){
-   toggle2.spinFor(reverse,400,deg,false);
-  khop.spinToPosition(-30, deg,false);
-  gap.set(true);
-  wait(0.5, sec);
-  motornang.spinToPosition(-300, deg,false);
+ gap.set(true);
+ khop.stop(hold);
+ toggle2.spinFor(reverse,600,deg,false);
+ wait(0.5, sec);
+ khop.spinToPosition(-30, deg);
+ wait(0.1, sec);
+ motornang.spinFor(reverse,350,deg,false);
+ wait(0.1, sec);
+ chassis.drive_to_point(-46.5,0);
+ wait(0.1, sec);
+ chassis.turn_to_point(-46.5,10);
+ wait(0.1, sec);
+ 
+ chassis.drive_to_point(-46.5, -20);
+ wait(0.1, sec);
+ motornang.spinFor(fwd,250,deg);
+ wait(0.1, sec);
+ gap.set(false);
+ wait(0.1, sec);
+ chassis.drive_to_point(-47,0);
+ wait(0.1, sec);
+ motornang.spinFor(fwd,100,deg,false);
+ chassis.turn_to_point(-70,23);
+ wait(0.1, sec);
+ chassis.drive_to_point(-33, -14);
+ wait(0.1, sec);
+ chassis.drive_to_point(-26.5, -19.5,2,3,3);
+ wait(0.1, sec);
+ gap.set(true);
+ motornang.spinFor(reverse,700,deg,false);
+ wait(0.1, sec);
+ chassis.turn_to_point(0,-19);
+ wait(0.1, sec);
+ chassis.drive_to_point(-44, -23);
+ wait(0.1, sec);
+ motornang.spinFor(fwd,400,deg);
+ gap.set(false);
+ motornang.spinFor(fwd,300,deg,false);
+ chassis.drive_to_point(-32,-21.4);
+ chassis.turn_to_point(-15,-3);
+ chassis.drive_to_point(-41, -38.5);
+ chassis.drive_to_point(-43, -41.9,3,6,6);
+ wait(0.1, sec);
+ gap.set(true);
+ wait(0.3, sec);
+ motornang.spinFor(reverse,1000,deg,false);
+ wait(0.1, sec);
+ chassis.turn_to_angle(180);
+ chassis.drive_to_point(-46.7, -26.4);
+ motornang.spinFor(fwd,600,deg);
+ gap.set(false);
   wait(0.1, sec);
-  chassis.drive_to_point(-50.5,18.7);
-  
+ motornang.spinFor(fwd,400,deg,false);
+ chassis.drive_to_point(-46.7,-59);
+ chassis.turn_to_angle(90);
+ chassis.drive_to_point(-60,-59);
+ chassis.drive_to_point(-61.7,-59,3,6,6);
+ gap.set(true);
+ wait(0.4,sec);
+ motornang.spinFor(reverse,1200,deg,false);
+ chassis.drive_to_point(-47,-59);
+ chassis.turn_to_angle(180);
+ chassis.drive_to_point(-46.7, -26.4);
+ motornang.spinFor(fwd,600,deg,false);
+ 
+ 
+
 }
-
-
-
-
-
-
-
-
