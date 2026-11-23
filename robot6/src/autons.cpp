@@ -413,51 +413,38 @@ void point_70(){
  khop.stop(hold);
  toggle2.spinFor(reverse,600,deg,false);
  wait(0.5, sec);
- khop.spinToPosition(-30, deg);
- wait(0.1, sec);
+ khop.spinToPosition(-30, deg,false);
  motornang.spinFor(reverse,350,deg,false);
- wait(0.1, sec);
  chassis.drive_to_point(-46.5,0);
- wait(0.1, sec);
  chassis.turn_to_point(-46.5,10);
- wait(0.1, sec);
- 
  chassis.drive_to_point(-46.5, -20);
- wait(0.1, sec);
  motornang.spinFor(fwd,250,deg);
- wait(0.1, sec);
  gap.set(false);
  wait(0.1, sec);
  chassis.drive_to_point(-47,0);
- wait(0.1, sec);
  motornang.spinFor(fwd,100,deg,false);
  chassis.turn_to_point(-70,23);
- wait(0.1, sec);
  chassis.drive_to_point(-33, -14);
- wait(0.1, sec);
  chassis.drive_to_point(-26.5, -19.5,2,3,3);
  wait(0.1, sec);
- gap.set(true);
+ gap.set(true);  // pin 1
+ wait(0.1, sec);
  motornang.spinFor(reverse,700,deg,false);
- wait(0.1, sec);
  chassis.turn_to_point(0,-19);
- wait(0.1, sec);
- chassis.drive_to_point(-44, -23);
- wait(0.1, sec);
+ chassis.drive_to_point(-44, -23,6,7,6);
  motornang.spinFor(fwd,400,deg);
  gap.set(false);
  motornang.spinFor(fwd,300,deg,false);
  chassis.drive_to_point(-32,-21.4);
  chassis.turn_to_point(-15,-3);
  chassis.drive_to_point(-41, -38.5);
- chassis.drive_to_point(-43, -41.9,3,6,6);
+ chassis.drive_to_point(-42.9, -41.8,3,6,6);
  wait(0.1, sec);
- gap.set(true);
- wait(0.3, sec);
+ gap.set(true);   //pin 2
+ wait(0.2, sec);
  motornang.spinFor(reverse,1000,deg,false);
- wait(0.1, sec);
  chassis.turn_to_angle(180);
- chassis.drive_to_point(-46.7, -26.4);
+ chassis.drive_to_point(-46.7, -26.4,6,7,6);
  motornang.spinFor(fwd,600,deg);
  gap.set(false);
   wait(0.1, sec);
@@ -465,15 +452,16 @@ void point_70(){
  chassis.drive_to_point(-46.7,-59);
  chassis.turn_to_angle(90);
  chassis.drive_to_point(-60,-59);
- chassis.drive_to_point(-61.7,-59,3,6,6);
+ chassis.drive_to_point(-61.7,-59.1,3,4,6);
+ wait(0.1, sec);
  gap.set(true);
- wait(0.4,sec);
+ wait(0.2,sec);
  motornang.spinFor(reverse,1200,deg,false);
- chassis.drive_to_point(-47,-59);
+ chassis.drive_to_point(-47,-59,6,7,6);
  chassis.turn_to_angle(180);
  chassis.drive_to_point(-46.7, -26.4);
  motornang.spinFor(fwd,600,deg,false);
- 
+
  
 
 }
