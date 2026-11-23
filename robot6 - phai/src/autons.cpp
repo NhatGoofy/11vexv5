@@ -10,13 +10,13 @@
 
 void default_constants(){
    // Each constant set is in the form of (maxVoltage, kP, kI, kD, startI).
-   chassis.set_drive_constants(7, 0.5, 0, 2.9, 0.5);
-  chassis.set_heading_constants(7, 0.8, 0, 1.0, 0);
+   chassis.set_drive_constants(8, 0.5, 0, 2.9, 0.5);
+  chassis.set_heading_constants(10, 0.8, 0, 1.0, 0);
   chassis.set_turn_constants(12, 0.3, .03, 3, 15);
   // Each exit condition set is in the form of (settle_error, settle_time, timeout).
   chassis.set_drive_exit_conditions(1.5, 200, 1500);
-  chassis.set_turn_exit_conditions(1, 200, 2000);
-  chassis.set_swing_exit_conditions(1, 300, 3000);
+  chassis.set_turn_exit_conditions(1, 200, 1500);
+  chassis.set_swing_exit_conditions(1, 300, 2000);
 }
 
 /**
@@ -435,10 +435,10 @@ void point_70(){
  motornang.spinFor(fwd,400,deg);
  gap.set(false);
  motornang.spinFor(fwd,300,deg,false);
- chassis.drive_to_point(-32,-21.4);
+ chassis.drive_to_point(-32,-21.4,2,6,6);
  chassis.turn_to_point(-15,-3);
- chassis.drive_to_point(-41, -38.5,6,9,9);
- chassis.drive_to_point(-42.9, -41.8,3,4,4);
+ chassis.drive_to_point(-41, -38.5);
+ chassis.drive_to_point(-43.5, -42.3,3,4,4);
  wait(0.1, sec);
  gap.set(true);   //pin 2
  wait(0.1, sec);
@@ -449,7 +449,6 @@ void point_70(){
  gap.set(false);
   wait(0.1, sec);
  motornang.spinFor(fwd,400,deg,false);
- chassis.drive_to_point(-46.7,-59);
- chassis.turn_to_angle(90);
+ chassis.drive_to_point(-46.7,-59,6,9,9);
 
 }
