@@ -11,7 +11,7 @@
 void default_constants(){
    // Each constant set is in the form of (maxVoltage, kP, kI, kD, startI).
    chassis.set_drive_constants(8, 0.5, 0, 2.9, 0.5);
-  chassis.set_heading_constants(10, 0.8, 0, 1.0, 0);
+  chassis.set_heading_constants(6, 0.8, 0, 1.0, 0);
   chassis.set_turn_constants(12, 0.3, .03, 3, 15);
   // Each exit condition set is in the form of (settle_error, settle_time, timeout).
   chassis.set_drive_exit_conditions(1.5, 200, 1500);
@@ -411,7 +411,6 @@ void point50(){
 void point_70(){
  gap.set(true);
  khop.stop(hold);
- wait(0.1, sec);
  toggle2.spinFor(reverse,600,deg,false);
  khop.spinToPosition(-30, deg,false);
  motornang.spinFor(reverse,350,deg,false);
