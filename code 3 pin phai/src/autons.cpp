@@ -17,11 +17,11 @@ void default_constants(){
 
    // Each constant set is in the form of (maxVoltage, kP, kI, kD, startI).
    chassis.set_drive_constants(10, 0.5, 0, 2.9, 0.5);
-  chassis.set_heading_constants(6, 0.3, 0, 0.7, 0);
+  chassis.set_heading_constants(6, 0.3, 0, 0.9, 0);
   chassis.set_turn_constants(12, 0.3, .03, 3, 15);
   // Each exit condition set is in the form of (settle_error, settle_time, timeout).
   chassis.set_drive_exit_conditions(1.5, 200, 1500);
-  chassis.set_turn_exit_conditions(1, 200, 2000);
+  chassis.set_turn_exit_conditions(1, 200, 1000);
   chassis.set_swing_exit_conditions(1, 300, 3000);
 }
 
@@ -33,8 +33,8 @@ void default_constants(){
 
 void odom_constants(){
   default_constants();
-  chassis.heading_max_voltage = 12;
-  chassis.drive_max_voltage = 7;
+  chassis.heading_max_voltage = 6;
+  chassis.drive_max_voltage = 10;
   chassis.drive_settle_error = 3;
   chassis.boomerang_lead = .5;
   chassis.drive_min_voltage = 0;
@@ -323,148 +323,53 @@ void hienThiCamBien() {
         wait(50, msec);
     }
 }
-void point50(){ 
- 
- chassis.drive_to_point(-49,29.2);
-  wait(0.1,sec);
-  motorup.spinToPosition(150,deg); 
-  wait(0.3, sec);
-  chassis.drive_to_point(-49.4, 57);  
-  wait(0.1, sec);
-  motorup.spinToPosition(283,deg,false);
-  wait(0.1, sec);
-  chassis.turn_to_angle(90);
-  wait(0.1, sec);
-
-  motorhut.spin(reverse);
-  wait(0.1, sec);
-  chassis.drive_to_point(-60,58.5);    // chuẩn cmn r :>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-  wait(0.5, sec);
-  motornang.spinFor(reverse,800,deg,false);   // nâng 
-  wait(0.1, sec);
-  chassis.drive_to_point(-47.8,57.8);
-  wait(0.1, sec);
-  chassis.turn_to_point(-47.8, 67);
-  motorhut.stop(hold);
-  wait(0.1, sec);
-  chassis.drive_to_point(-47.4,30); //lặp lại lần 2
-  wait(0.1, sec);
-  motornang.spinFor(forward,1000,deg,false);   // đặt cốc lần 2
-  wait(1, sec);
-  chassis.drive_to_point(-47.8,55.8);
-  wait(0.1, sec);
-  chassis.turn_to_point(63,60);
-  wait(0.1, sec);
-
-  motorhut.spin(reverse);
-  wait(0.1, sec);
-  chassis.drive_to_point(-62.5,55.5);   
-  wait(0.3, sec);
-  motornang.spinFor(reverse, 1300,deg,false);
-  wait(0.1, sec);
-  chassis.drive_to_point(-56,57);
-  wait(0.1, sec);
-
-  motorhut.stop(hold); 
-  wait(0.1, sec);
-  chassis.turn_to_point(-47.8, 67);
-  wait(0.1, sec);
-  chassis.drive_to_point(-47.4, 30); //lặp lại lần 3
-  wait(0.15, sec);
-  motornang.spinFor(forward,1300,deg,false);   // đặt cốc lần 3
-  wait(1, sec);
-  int gocnang = 300;
-  for(int a=0 ;a<2;a ++){
-    chassis.drive_to_point(-47.8,57.8);
-    wait(0.1, sec);
-    chassis.turn_to_point(47.8,57.8);
-    wait(0.1, sec);
-    motorhut.spin(reverse);
-    wait(0.1, sec);
-    chassis.drive_to_point(-62.5,54.5); // code lặp lại
-   wait(0.3, sec);
-    motornang.spinFor(reverse, 1200 +gocnang,deg,false);
-    wait(0.1, sec);
-    chassis.drive_to_point(-56,54.5);   
-    wait(0.1, sec);
-  chassis.turn_to_point(-47.8, 67);
-  motorhut.stop(hold);
-  wait(0.1, sec); 
-  chassis.drive_to_point(-47.4,28);
-   wait(0.15, sec);
-   motornang.spinFor(forward,1200+ gocnang,deg,false);   
-   wait(1, sec);
-  gocnang=+400;
-  }
-  chassis.drive_to_point(-47.8,57.8);
-    wait(0.1, sec);
-    chassis.turn_to_point(47.8,57.8);
-    wait(0.1, sec);
-    motorhut.spin(reverse);
-    wait(0.1, sec);
-    chassis.drive_to_point(-62.5,54.5); // code lặp lại
-   wait(0.3, sec);
-    motornang.spinFor(reverse, 1500,deg,false);
-    wait(0.1, sec);
-    chassis.drive_to_point(-53.489, 54.5);
-    wait(0.1,sec);
-    chassis.turn_to_point(-61, 66.5);
-    wait(0.1, sec);
-    chassis.drive_to_point(-4.402, 3.323);
-    wait(0.1, sec);
-    motornang.spinFor(forward, 1500,deg,false);
-    // thực hiện code nâng xuống
-    wait(1, sec);
-}
-
 
 void point_70(){
+  odom_constants();
  gap.set(true);
  khop.stop(hold);
  toggle2.spinFor(reverse,600,deg,false);
  wait(0.5, sec);
  khop.spinToPosition(-30, deg,false);
- motornang.spinFor(reverse,350,deg,false);
+ motornang.spinFor(reverse,400,deg,false);
  chassis.drive_to_point(-46.5,0);
  wait(0.1, sec);
  chassis.turn_to_point(-46.5,10);
  wait(0.1, sec);
  chassis.drive_to_point(-46.5, -20);
  wait(0.1, sec);
- motornang.spinFor(fwd,250,deg);
- wait(0.1, sec);
+ motornang.spinFor(fwd,300,deg,false);
+ wait(0.3, sec);
  gap.set(false);
  wait(0.1, sec);
- chassis.drive_to_point(-47,0);
+ chassis.drive_to_point(-47,-7);
  wait(0.1, sec);
  motornang.spinFor(fwd,100,deg,false);
  chassis.turn_to_point(-70,23);
  wait(0.1, sec);
- chassis.drive_to_point(-33, -14);
- wait(0.1, sec);
- chassis.drive_to_point(-26.5, -19.5,2,3,3);
- wait(0.1, sec);
+ chassis.drive_to_point(-33, -19);
+ chassis.drive_to_point(-26, -21.5); 
  gap.set(true);
  motornang.spinFor(reverse,700,deg,false);
- wait(0.1, sec);
+ wait(0.3, sec);
  chassis.turn_to_point(0,-19);
  wait(0.1, sec);
- chassis.drive_to_point(-44, -23);
+ chassis.drive_to_point(-44.5, -23.5);
  wait(0.1, sec);
  motornang.spinFor(fwd,400,deg);
  gap.set(false);
  motornang.spinFor(fwd,300,deg,false);
- chassis.drive_to_point(-32,-21.4);
+ chassis.drive_to_point(-29,-21.4);
  chassis.turn_to_point(-15,-3);
- chassis.drive_to_point(-41, -38.5);
- chassis.drive_to_point(-43, -41.9,3,6,6);
+ chassis.drive_to_point(-40, -35.7);
+ chassis.drive_to_point(-45, -43.2);
  wait(0.1, sec);
  gap.set(true);
- wait(0.3, sec);
+ wait(0.4, sec);
  motornang.spinFor(reverse,1000,deg,false);
  wait(0.1, sec);
  chassis.turn_to_angle(180);
- chassis.drive_to_point(-46.7, -26.4);
+ chassis.drive_to_point(-48, -27.4);
  motornang.spinFor(fwd,600,deg);
  gap.set(false);
   wait(0.1, sec);
