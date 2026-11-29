@@ -30,6 +30,7 @@ void test();
 void hienThiCamBien();
 void point50();
 void test();
-void point_70();
+void point_40();
 void batky();
 void test_turn();
+void testdrive1();

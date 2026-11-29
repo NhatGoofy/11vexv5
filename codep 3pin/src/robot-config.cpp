@@ -12,14 +12,12 @@ motor leftMotorA = motor(PORT4, ratio6_1, true);
 motor leftMotorB = motor(PORT5, ratio6_1, true);
 motor leftMotorC = motor(PORT6,ratio6_1,true);
 
-motor_group LeftDriveSmart = motor_group(leftMotorA, leftMotorB,leftMotorC);  // banh ben trai
 
 
 motor rightMotorA = motor(PORT1, ratio6_1, false);
 motor rightMotorB = motor(PORT2, ratio6_1, false);
 motor rightMotorC = motor(PORT3, ratio6_1, false);
 
-motor_group RightDriveSmart = motor_group(rightMotorA, rightMotorB,rightMotorC); // banh ben phai
 
 
 
@@ -34,9 +32,6 @@ digital_out gap = digital_out(Brain.ThreeWirePort.B);
 motor khop = motor(PORT10,false);
 motor toggle2 = motor(PORT11,true);
 bool RemoteControlcodeEnabled = true;
-
-
-drivetrain Drivetrain = drivetrain(LeftDriveSmart, RightDriveSmart, 319.19, 295, 40, mm, 1);
 controller Controller1 = controller(primary);
 inertial Inertial11 = inertial(PORT13);
 

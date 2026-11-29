@@ -45,10 +45,10 @@ TANK_ONE_FORWARD_ROTATION,
 //You will input whatever motor names you chose when you configured your robot using the sidebar configurer, they don't have to be "Motor1" and "Motor2".
 
 //Left Motors:
-motor_group(leftMotorA, leftMotorB),
+motor_group(leftMotorA, leftMotorB,leftMotorC),
 
 //Right Motors:
-motor_group(rightMotorA, rightMotorB),
+motor_group(rightMotorA, rightMotorB,rightMotorC),
 
 //Specify the PORT NUMBER of your inertial sensor, in PORT format (i.e. "PORT1", not simply "1"):
 PORT13,
@@ -93,7 +93,7 @@ PORT12,
 //Input Forward Tracker center distance (a positive distance corresponds to a tracker on the right side of the robot, negative is left.)
 //For a zero tracker tank drive with odom, put the positive distance from the center of the robot to the right side of the drive.
 //This distance is in inches:
--1,
+-0.20,
 
 //Input the Sideways Tracker Port, following the same steps as the Forward Tracker Port:
 0,
@@ -126,6 +126,7 @@ void pre_auton() {
     while (Inertial11.isCalibrating()) {
     wait(100, msec);} 
   chassis.set_coordinates(-61.8,0,270);
+ // chassis.set_coordinates(0,0,0);
   khop.setVelocity(100,percent);
   khop.setPosition(0,deg);
   motornang.setVelocity(100,percent);
@@ -133,7 +134,6 @@ void pre_auton() {
   toggle2.setPosition(0,deg);
   khop.stop(hold);
   motornang.setPosition(0, deg);
-  Drivetrain.setDriveVelocity(100, percent);
   void hienThiCamBien(); // code hiển thị góc khớp
 
   while (!auto_started) {
@@ -170,7 +170,7 @@ void autonomous(void) {
   switch(current_auton_selection){ 
     case 0:
 
-     point_70();
+     point_40();
 
       break;
     case 1:         
@@ -214,7 +214,7 @@ void usercontrol(void) {
         test();
       }
       if (Controller1.ButtonY.pressing()){
-        point_70();
+        drive_test();
     }
     if (Controller1.ButtonR2.pressing()) {
       motornang.spin(forward);
