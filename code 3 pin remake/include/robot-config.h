@@ -12,9 +12,11 @@ extern controller Controller1;
 extern inertial Inertial11;
 extern motor leftMotorA;
 extern motor leftMotorB;        // banh xe ben trai 
+extern motor leftMotorC;
 
 extern motor rightMotorA;
 extern motor rightMotorB;      // banh xe ben phai
+extern motor rightMotorC;    
 
 extern motor motornangT;
 extern motor motornangP;  // motor nang ha
@@ -29,7 +31,9 @@ extern motor intake;   // motor quay
 extern motor motorhut;
 extern motor motorup;    // piston giu lai
 extern rotation rotation15;
-
+extern motor toggle2;
+extern digital_out gap;
+extern motor khop;
 
 
 /**

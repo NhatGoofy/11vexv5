@@ -4,6 +4,7 @@
 class Drive;
 
 extern Drive chassis;
+ extern bool showAutonTime;
 
 void default_constants();
 
@@ -29,5 +30,8 @@ void test();
 void hienThiCamBien();
 void point50();
 void test();
-void point_70();
+void point_40();
 void batky();
+void test_turn();
+void testdrive1();
+void drive();

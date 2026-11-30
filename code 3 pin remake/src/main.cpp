@@ -1,8 +1,10 @@
 #include "vex.h"
-
+#include <cstdio>
+#include <cstdint>
 using namespace vex;
 competition Competition;
-
+// chiều dài robot : 45 cm
+// chiều rộng robot : 41 cm
 /*---------------------------------------------------------------------------*/
 /*                             VEXcode Config                                */
 /*                                                                           */
@@ -44,13 +46,13 @@ TANK_ONE_FORWARD_ROTATION,
 //You will input whatever motor names you chose when you configured your robot using the sidebar configurer, they don't have to be "Motor1" and "Motor2".
 
 //Left Motors:
-motor_group(leftMotorA, leftMotorB),
+motor_group(leftMotorA, leftMotorB,leftMotorC),
 
 //Right Motors:
-motor_group(rightMotorA, rightMotorB),
+motor_group(rightMotorA, rightMotorB,rightMotorC),
 
 //Specify the PORT NUMBER of your inertial sensor, in PORT format (i.e. "PORT1", not simply "1"):
-PORT11,
+PORT13,
 
 //Input your wheel diameter. (4" omnis are actually closer to 4.125"):
 3.25,
@@ -84,7 +86,7 @@ PORT11,
 //If you are using position tracking, this is the Forward Tracker port (the tracker which runs parallel to the direction of the chassis).
 //If this is a rotation sensor, enter it in "PORT1" format, inputting the port below.
 //If this is an encoder, enter the port as an integer. Triport A will be a "1", Triport B will be a "2", etc.
-PORT18,
+PORT12,
 
 //Input the Forward Tracker diameter (reverse it to make the direction switch):
 2,
@@ -92,7 +94,7 @@ PORT18,
 //Input Forward Tracker center distance (a positive distance corresponds to a tracker on the right side of the robot, negative is left.)
 //For a zero tracker tank drive with odom, put the positive distance from the center of the robot to the right side of the drive.
 //This distance is in inches:
--1,
+-0.20,
 
 //Input the Sideways Tracker Port, following the same steps as the Forward Tracker Port:
 0,
@@ -107,6 +109,7 @@ PORT18,
 
 int current_auton_selection = 0;
 bool auto_started = false;
+bool showAutonTime = false;
 
 /**
  * Function before autonomous. It prints the current auton number on the screen
@@ -123,28 +126,25 @@ void pre_auton() {
   Inertial11.calibrate();
     while (Inertial11.isCalibrating()) {
     wait(100, msec);} 
-  
-  motorup.stop(hold);
-  chassis.set_coordinates(-63,48,270);
-  motornang.setVelocity(95, percent);
-  motorhut.setVelocity(200, percent);
-  motorup.setVelocity(200, percent);
-    motorup.setPosition(290, deg);    // đặt góc quay robot
-  rotation15.setPosition(90, degrees);  // đặt góc đo góc quay
+  chassis.set_coordinates(-61.8,0,270);
+  //chassis.set_coordinates(0,0,0);
+  khop.setVelocity(100,percent);
+  khop.setPosition(0,deg);
+  motornang.setVelocity(100,percent);
+  toggle2.setVelocity(100, percent);
+  toggle2.setPosition(0,deg);
+  khop.stop(hold);
   motornang.setPosition(0, deg);
-  Drivetrain.setDriveVelocity(200, percent);
   void hienThiCamBien(); // code hiển thị góc khớp
 
-  while(!auto_started){
-
   while (!auto_started) {
-    double goc = rotation15.position(deg);
+    if (!showAutonTime){
     double cascade = motornang.position(deg);
+    double goc = khop.position(deg);
 
     Brain.Screen.clearScreen();
 
-    Brain.Screen.printAt(1, 20, "X: %.2f",
-                         chassis.get_X_position());
+    Brain.Screen.printAt(1, 20, "X: %.2f", chassis.get_X_position());
 
     Brain.Screen.printAt(1, 40, "Y: %.2f",
                          chassis.get_Y_position());
@@ -152,12 +152,10 @@ void pre_auton() {
     Brain.Screen.printAt(1, 60, "Heading: %.2f",
                          chassis.get_absolute_heading());
 
-    Brain.Screen.printAt(1, 80, "Rotation: %.2f", goc);
-
-    Brain.Screen.printAt(1, 100, "Cascade: %.2f", cascade);
-
+    Brain.Screen.printAt(1, 80, "Cascade: %.2f", cascade);
+    Brain.Screen.printAt(1,100, "Khớp: %.2f",goc);
+    }
     wait(50, msec);
-}
   }
 }
 
@@ -168,33 +166,102 @@ void pre_auton() {
  * autons.cpp and declared in autons.h.
  */
 
+// Lấy tốc độ 6 motor trong 10 giây và ghi vào thẻ SD.
+int ghiTocDoMotor() {
+  if (!Brain.SDcard.isInserted()) {
+    Brain.Screen.printAt(1, 220, "SD: missing");
+    return 0;
+  }
+
+  static char buffer[16000];
+
+  int used = snprintf(
+    buffer, sizeof(buffer),
+    "time_ms,leftA_rpm,leftB_rpm,leftC_rpm,"
+    "rightA_rpm,rightB_rpm,rightC_rpm\n"
+  );
+
+  if (used < 0 || used >= static_cast<int>(sizeof(buffer))) {
+    return 0;
+  }
+
+  vex::timer logTimer;
+  logTimer.reset();
+
+  while (logTimer.time(msec) < 10000) {
+    int remaining = static_cast<int>(sizeof(buffer)) - used;
+
+    int written = snprintf(
+      buffer + used, remaining,
+      "%.0f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f\n",
+      static_cast<double>(logTimer.time(msec)),
+      static_cast<double>(leftMotorA.velocity(rpm)),
+      static_cast<double>(leftMotorB.velocity(rpm)),
+      static_cast<double>(leftMotorC.velocity(rpm)),
+      static_cast<double>(rightMotorA.velocity(rpm)),
+      static_cast<double>(rightMotorB.velocity(rpm)),
+      static_cast<double>(rightMotorC.velocity(rpm))
+    );
+
+    if (written < 0 || written >= remaining) {
+      break;
+    }
+
+    used += written;
+    vex::task::sleep(50);
+  }
+
+  int saved = Brain.SDcard.savefile(
+    "motor_log.csv",
+    reinterpret_cast<uint8_t*>(buffer),
+    used
+  );
+
+  if (saved == used) {
+    Brain.Screen.printAt(1, 220, "SD: log saved");
+  } else {
+    Brain.Screen.printAt(1, 220, "SD: write error");
+  }
+
+  return 0;
+}
+
+// Bắt đầu ghi tốc độ ở chế độ chạy nền.
+void batDauGhiTocDo() {
+  static vex::task taskGhiTocDo(ghiTocDoMotor);
+}
+
+// Hàm autonomous của robot.
 void autonomous(void) {
   auto_started = true;
-  switch(current_auton_selection){ 
+
+  switch (current_auton_selection) {
     case 0:
-    point_70();
+      batDauGhiTocDo();
+      point_40();
       break;
-    case 1:         
-            break;
+
+    case 1:
+      break;
+
     case 2:
-     
       break;
+
     case 3:
-     
       break;
+
     case 4:
-      
       break;
+
     case 5:
-      
       break;
+
     case 6:
-      
       break;
+
     case 7:
-      
       break;
- }
+  }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -215,7 +282,7 @@ void usercontrol(void) {
         test();
       }
       if (Controller1.ButtonY.pressing()){
-        point_70();
+        drive_test();
     }
     if (Controller1.ButtonR2.pressing()) {
       motornang.spin(forward);
@@ -224,38 +291,31 @@ void usercontrol(void) {
       motornang.spin(reverse);
     }
     else {
-      motornang.stop();
+     motornang.stop(brake);
     }
-    if (Controller1.ButtonL1.pressing()) {
+    if (Controller1.ButtonA.pressing()){
+      toggle2.spin(reverse);
     }
     else {
-
-        }
-    if (Controller1.ButtonUp.pressing()) {
-       motorup.setMaxTorque(100, percent);
-
-       motorup.spinToPosition(290, deg,false);
-       wait(1, sec);
+     toggle2.stop();
     }
-    if (Controller1.ButtonDown.pressing()) {
-      motorup.setMaxTorque(100, percent);
-      motorup.spinToPosition(150, deg,false);
-      wait(1, sec);
-
+    if (Controller1.ButtonL2.pressing()){
+      gap.set(true);
+    }
+    else if (Controller1.ButtonB.pressing()){
+      gap.set(false);
     
     }
-    else {
-      motorup.stop(hold);
+    if (Controller1.ButtonUp.pressing()){
+      khop.spinToPosition(600, deg);
     }
-    if (Controller1.ButtonL2.pressing()) {
-      motorhut.spin(reverse);
+    else if (Controller1.ButtonDown.pressing()){
+      khop.spinToPosition(-30,deg);
     }
-    else if (Controller1.ButtonB.pressing()) {
-      motorhut.spin(forward);
+    else{
+      khop.stop(hold);
     }
-    else {
-      motorhut.stop(hold);
-    }
+    
     // This is the main execution loop for the user control program.
     // Each time through the loop your program should update motor + servo
     // values based on feedback from the joysticks.
