@@ -16,8 +16,10 @@ void default_constants(){
 // Each constant set is in the form of (maxVoltage, kP, kI, kD, startI).
  chassis.set_drive_constants(8, 0.9,0.0 , 6.8, 0.2);
   chassis.set_heading_constants(5, 0.8, 0.0, 5.5, 0);
-  chassis.set_turn_constants(12, .4, .03, 3, 15);
-  chassis.set_swing_constants(12, .3, .001, 2, 15);
+ // chassis.set_turn_constants(12, .4, .03, 3, 15);
+  chassis.set_turn_constants(12, 0.3, 0.02, 2.05, 5);
+  //chassis.set_swing_constants(12, .3, .001, 2, 15);
+
 
   // Each exit condition set is in the form of (settle_error, settle_time, timeout).
   chassis.set_drive_exit_conditions(1.5, 100, 5000);
@@ -178,7 +180,8 @@ odom_constants();
  khop.stop(hold);
  wait(0.2, sec);
  khop.spinToPosition(-30, deg,false);
- motornang.spinFor(reverse,400,deg,false);
+ motornang.spinFor(reverse,340,deg,false);
+ wait(0.08,sec);
  chassis.drive_to_point(-46.5,0);
  chassis.turn_to_point(-46.5,10);
  chassis.drive_to_point(-46.5, -18);
@@ -188,18 +191,19 @@ odom_constants();
  Brain.Screen.printAt(1,120,"Pin 1: %.2f s\n", autonTimer.time(sec));
  wait(0.08,sec);
  chassis.drive_to_point(-47,-7);
- motornang.spinFor(fwd,100,deg,false);
+ motornang.spinFor(fwd,40,deg,false);
  chassis.turn_to_point(-70,23);
  chassis.drive_to_point(-33, -18);
- chassis.drive_to_point(-28, -20.8); 
+ chassis.drive_to_point(-28.25, -20.55); 
+ wait(0.2,sec);
  gap.set(true);                                    // gap pin 2
  wait(100,msec);
  motornang.spinFor(reverse,600,deg,false);
+ wait(0.1, sec);
  chassis.turn_to_point(0,-19);
- chassis.drive_to_point(-40, -20);
- drive(100, 0.1);
+ chassis.drive_to_point(-42, -22);
  motornang.spinFor(fwd,400,deg,false);
- wait(0.15, sec);
+ wait(0.25, sec);
  gap.set(false);
  Brain.Screen.printAt(1,140,"Pin 2: %.2f s\n", autonTimer.time(sec));
  wait(0.05,sec);
@@ -207,13 +211,13 @@ odom_constants();
  chassis.drive_to_point(-29,-21.4);
  chassis.turn_to_point(-15,-3);
  chassis.drive_to_point(-40, -35.7);
- chassis.drive_to_point(-41.8, -40.9);
+ chassis.drive_to_point(-42.5, -41.1);
  gap.set(true);                                       // gap pin 3
  wait(0.2, sec);
     khop.spinToPosition(600, deg,false);
  wait(0.1, sec);
- chassis.turn_to_angle(180);
- chassis.drive_to_point(-48, -27.4);
+ chassis.turn_to_angle(180,7);
+ chassis.drive_to_point(-44, -27.4);
  gap.set(false);
  Brain.Screen.printAt(1,160,"Pin 3: %.2f s\n", autonTimer.time(sec));
   wait(0.1, sec);

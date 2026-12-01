@@ -167,17 +167,21 @@ void pre_auton() {
  */
 
 // Lấy tốc độ 6 motor trong 10 giây và ghi vào thẻ SD.
-int ghiTocDoMotor() {
+
+// Ghi dữ liệu trong 10 giây, mỗi khoảng 50 ms.
+// Tọa độ: inch; heading: độ; tốc độ motor: rpm.
+int ghiDuLieuChayNen() {
   if (!Brain.SDcard.isInserted()) {
     Brain.Screen.printAt(1, 220, "SD: missing");
     return 0;
   }
 
-  static char buffer[16000];
+  static char buffer[24000];
 
   int used = snprintf(
     buffer, sizeof(buffer),
-    "time_ms,leftA_rpm,leftB_rpm,leftC_rpm,"
+    "time_ms,x_in,y_in,heading_deg,"
+    "leftA_rpm,leftB_rpm,leftC_rpm,"
     "rightA_rpm,rightB_rpm,rightC_rpm\n"
   );
 
@@ -188,19 +192,22 @@ int ghiTocDoMotor() {
   vex::timer logTimer;
   logTimer.reset();
 
-  while (logTimer.time(msec) < 10000) {
+  while (logTimer.time(vex::msec) < 10000) {
     int remaining = static_cast<int>(sizeof(buffer)) - used;
 
     int written = snprintf(
       buffer + used, remaining,
-      "%.0f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f\n",
-      static_cast<double>(logTimer.time(msec)),
-      static_cast<double>(leftMotorA.velocity(rpm)),
-      static_cast<double>(leftMotorB.velocity(rpm)),
-      static_cast<double>(leftMotorC.velocity(rpm)),
-      static_cast<double>(rightMotorA.velocity(rpm)),
-      static_cast<double>(rightMotorB.velocity(rpm)),
-      static_cast<double>(rightMotorC.velocity(rpm))
+      "%.0f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f\n",
+      static_cast<double>(logTimer.time(vex::msec)),
+      static_cast<double>(chassis.get_X_position()),
+      static_cast<double>(chassis.get_Y_position()),
+      static_cast<double>(chassis.get_absolute_heading()),
+      static_cast<double>(leftMotorA.velocity(vex::rpm)),
+      static_cast<double>(leftMotorB.velocity(vex::rpm)),
+      static_cast<double>(leftMotorC.velocity(vex::rpm)),
+      static_cast<double>(rightMotorA.velocity(vex::rpm)),
+      static_cast<double>(rightMotorB.velocity(vex::rpm)),
+      static_cast<double>(rightMotorC.velocity(vex::rpm))
     );
 
     if (written < 0 || written >= remaining) {
@@ -212,7 +219,7 @@ int ghiTocDoMotor() {
   }
 
   int saved = Brain.SDcard.savefile(
-    "motor_log.csv",
+    "robot_log.csv",
     reinterpret_cast<uint8_t*>(buffer),
     used
   );
@@ -226,18 +233,17 @@ int ghiTocDoMotor() {
   return 0;
 }
 
-// Bắt đầu ghi tốc độ ở chế độ chạy nền.
-void batDauGhiTocDo() {
-  static vex::task taskGhiTocDo(ghiTocDoMotor);
+// Bắt đầu ghi một lần mỗi lần chạy chương trình.
+void batDauGhiDuLieu() {
+  static vex::task taskGhiDuLieu(ghiDuLieuChayNen);
 }
-
 // Hàm autonomous của robot.
 void autonomous(void) {
   auto_started = true;
 
   switch (current_auton_selection) {
     case 0:
-      batDauGhiTocDo();
+      batDauGhiDuLieu();
       point_40();
       break;
 
@@ -279,7 +285,7 @@ void usercontrol(void) {
   while (1) {
     
       if (Controller1.ButtonX.pressing()){
-        test();
+        turn_test();
       }
       if (Controller1.ButtonY.pressing()){
         drive_test();
