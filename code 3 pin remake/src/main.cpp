@@ -1,6 +1,9 @@
 #include "vex.h"
 #include <cstdio>
 #include <cstdint>
+#include <stdio.h>
+#include <stdint.h>
+#include <atomic>
 using namespace vex;
 competition Competition;
 // chiều dài robot : 45 cm
@@ -170,81 +173,243 @@ void pre_auton() {
 
 // Ghi dữ liệu trong 10 giây, mỗi khoảng 50 ms.
 // Tọa độ: inch; heading: độ; tốc độ motor: rpm.
-int ghiDuLieuChayNen() {
-  if (!Brain.SDcard.isInserted()) {
-    Brain.Screen.printAt(1, 220, "SD: missing");
-    return 0;
+// ============================================================
+// GHI DU LIEU CHO MOTIONVIEW
+// ============================================================
+
+struct MauDuLieu {
+  int thoiGian;
+  float x;
+  float y;
+  float heading;
+
+  float leftA;
+  float leftB;
+  float leftC;
+
+  float rightA;
+  float rightB;
+  float rightC;
+};
+
+// 1200 mau x 50 ms ≈ 60 giay.
+const int SO_MAU_TOI_DA = 1200;
+
+static MauDuLieu duLieu[SO_MAU_TOI_DA];
+static int soMau = 0;
+
+static std::atomic<bool> yeuCauDung(false);
+static std::atomic<bool> daGhiXong(false);
+static std::atomic<bool> loiGhi(false);
+static std::atomic<bool> dayBoDem(false);
+
+
+// Ghi một chuỗi vào file MotionView.
+// lanDau = true: tạo/ghi đè file.
+// lanDau = false: nối tiếp vào cuối file.
+bool ghiChuoiSD(const char* chuoi, bool lanDau) {
+  int doDai = static_cast<int>(strlen(chuoi));
+
+  int daGhi;
+
+  if (lanDau) {
+    daGhi = Brain.SDcard.savefile(
+      "motionview.json",
+      reinterpret_cast<uint8_t*>(const_cast<char*>(chuoi)),
+      doDai
+    );
+  } else {
+    daGhi = Brain.SDcard.appendfile(
+      "motionview.json",
+      reinterpret_cast<uint8_t*>(const_cast<char*>(chuoi)),
+      doDai
+    );
   }
 
-  static char buffer[24000];
+  return daGhi == doDai;
+}
 
-  int used = snprintf(
-    buffer, sizeof(buffer),
-    "time_ms,x_in,y_in,heading_deg,"
-    "leftA_rpm,leftB_rpm,leftC_rpm,"
-    "rightA_rpm,rightB_rpm,rightC_rpm\n"
-  );
 
-  if (used < 0 || used >= static_cast<int>(sizeof(buffer))) {
-    return 0;
+// Chuyển dữ liệu đã thu thành JSON.
+bool luuFileMotionView() {
+  char dong[512];
+
+  // Phần đầu JSON: theo cấu trúc file mẫu bạn gửi.
+  if (!ghiChuoiSD(
+    "{"
+    "\"meta\":{"
+      "\"SchemaVersion\":3,"
+      "\"AppVersion\":\"1.3.0\","
+      "\"Creator\":\"Robot VEXcode\","
+      "\"PathName\":\"Robot Auto\","
+      "\"ViewingSettings\":{"
+        "\"Units\":\"in\","
+        "\"PathOffsets\":{\"X\":0,\"Y\":0,\"Theta\":0},"
+        "\"RobotDimensions\":{\"Width\":16.14,\"Height\":17.72},"
+        "\"SpeedNorm\":{\"Minimum\":0,\"Maximum\":600}"
+      "}"
+    "},"
+    "\"planned-path\":[],"
+    "\"planned-export-template\":\"\","
+    "\"planned-objects\":[],"
+    "\"planned-nodes\":[],"
+    "\"poses\":[",
+    true
+  )) {
+    return false;
   }
 
-  vex::timer logTimer;
-  logTimer.reset();
+  // Ghi tọa độ và heading.
+  for (int i = 0; i < soMau; i++) {
+    MauDuLieu &m = duLieu[i];
 
-  while (logTimer.time(vex::msec) < 10000) {
-    int remaining = static_cast<int>(sizeof(buffer)) - used;
-
-    int written = snprintf(
-      buffer + used, remaining,
-      "%.0f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f\n",
-      static_cast<double>(logTimer.time(vex::msec)),
-      static_cast<double>(chassis.get_X_position()),
-      static_cast<double>(chassis.get_Y_position()),
-      static_cast<double>(chassis.get_absolute_heading()),
-      static_cast<double>(leftMotorA.velocity(vex::rpm)),
-      static_cast<double>(leftMotorB.velocity(vex::rpm)),
-      static_cast<double>(leftMotorC.velocity(vex::rpm)),
-      static_cast<double>(rightMotorA.velocity(vex::rpm)),
-      static_cast<double>(rightMotorB.velocity(vex::rpm)),
-      static_cast<double>(rightMotorC.velocity(vex::rpm))
+    int n = snprintf(
+      dong, sizeof(dong),
+      "%s{\"t\":%d,\"x\":%.3f,\"y\":%.3f,"
+      "\"theta\":%.2f,\"l_vel\":0,\"r_vel\":0,\"speed\":0}",
+      i == 0 ? "" : ",",
+      m.thoiGian,
+      static_cast<double>(m.x),
+      static_cast<double>(m.y),
+      static_cast<double>(m.heading)
     );
 
-    if (written < 0 || written >= remaining) {
+    if (n < 0 || n >= static_cast<int>(sizeof(dong))) return false;
+    if (!ghiChuoiSD(dong, false)) return false;
+  }
+
+  if (!ghiChuoiSD("],\"watches\":[", false)) return false;
+
+  // Ghi tốc độ 6 motor thành các watch.
+  const char* tenMotor[6] = {
+    "leftA_rpm", "leftB_rpm", "leftC_rpm",
+    "rightA_rpm", "rightB_rpm", "rightC_rpm"
+  };
+
+  bool dauTien = true;
+
+  for (int i = 0; i < soMau; i++) {
+    MauDuLieu &m = duLieu[i];
+
+    float tocDo[6] = {
+      m.leftA, m.leftB, m.leftC,
+      m.rightA, m.rightB, m.rightC
+    };
+
+    for (int j = 0; j < 6; j++) {
+      int n = snprintf(
+        dong, sizeof(dong),
+        "%s{\"t\":%d,\"id\":%d,\"visible\":true,"
+        "\"level\":\"INFO\",\"label\":\"%s\",\"value\":\"%.2f\"}",
+        dauTien ? "" : ",",
+        m.thoiGian,
+        j + 1,
+        tenMotor[j],
+        static_cast<double>(tocDo[j])
+      );
+
+      if (n < 0 || n >= static_cast<int>(sizeof(dong))) return false;
+      if (!ghiChuoiSD(dong, false)) return false;
+
+      dauTien = false;
+    }
+  }
+
+  return ghiChuoiSD(
+    "],\"logs\":[],\"waypoints\":[]}",
+    false
+  );
+}
+
+
+// Task chạy song song để lấy mẫu.
+int ghiDuLieuMotionView() {
+  if (!Brain.SDcard.isInserted()) {
+    loiGhi.store(true);
+    daGhiXong.store(true);
+    return 0;
+  }
+
+  vex::timer dongHo;
+  dongHo.reset();
+
+  while (!yeuCauDung.load()) {
+    if (soMau >= SO_MAU_TOI_DA) {
+      dayBoDem.store(true);
       break;
     }
 
-    used += written;
+    MauDuLieu &m = duLieu[soMau];
+
+    m.thoiGian = static_cast<int>(dongHo.time(msec));
+
+    m.x = chassis.get_X_position();
+    m.y = chassis.get_Y_position();
+    m.heading = chassis.get_absolute_heading();
+
+    m.leftA = leftMotorA.velocity(rpm);
+    m.leftB = leftMotorB.velocity(rpm);
+    m.leftC = leftMotorC.velocity(rpm);
+
+    m.rightA = rightMotorA.velocity(rpm);
+    m.rightB = rightMotorB.velocity(rpm);
+    m.rightC = rightMotorC.velocity(rpm);
+
+    soMau++;
+
     vex::task::sleep(50);
   }
 
-  int saved = Brain.SDcard.savefile(
-    "robot_log.csv",
-    reinterpret_cast<uint8_t*>(buffer),
-    used
-  );
-
-  if (saved == used) {
-    Brain.Screen.printAt(1, 220, "SD: log saved");
-  } else {
-    Brain.Screen.printAt(1, 220, "SD: write error");
+  if (!luuFileMotionView()) {
+    loiGhi.store(true);
   }
 
+  daGhiXong.store(true);
   return 0;
 }
 
-// Bắt đầu ghi một lần mỗi lần chạy chương trình.
-void batDauGhiDuLieu() {
-  static vex::task taskGhiDuLieu(ghiDuLieuChayNen);
+
+// Gọi trước khi bắt đầu bài auto.
+void batDauGhiMotionView() {
+  static vex::task taskGhi(ghiDuLieuMotionView);
 }
-// Hàm autonomous của robot.
+
+
+// Gọi sau khi bài auto hoàn thành.
+void ketThucGhiMotionView() {
+  yeuCauDung.store(true);
+
+  // Chờ task lưu xong trước khi thoát autonomous.
+  while (!daGhiXong.load()) {
+    vex::task::sleep(50);
+  }
+
+  if (loiGhi.load()) {
+    Brain.Screen.printAt(1, 220, "MotionView: SD error");
+  } else if (dayBoDem.load()) {
+    Brain.Screen.printAt(1, 220, "MotionView: log full");
+  } else {
+    Brain.Screen.printAt(1, 220, "MotionView: saved");
+  }
+}
+
+
+// ============================================================
+// AUTONOMOUS
+// ============================================================
+
 void autonomous(void) {
   auto_started = true;
 
   switch (current_auton_selection) {
     case 0:
-      batDauGhiDuLieu();
+  
+
+      // Toàn bộ bài auto của bạn:
       point_40();
+
+      // Chỉ lưu sau khi point_40() chạy xong.
+      
       break;
 
     case 1:

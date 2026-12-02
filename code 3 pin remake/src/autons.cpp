@@ -194,7 +194,7 @@ odom_constants();
  motornang.spinFor(fwd,40,deg,false);
  chassis.turn_to_point(-70,23);
  chassis.drive_to_point(-33, -18);
- chassis.drive_to_point(-28.25, -20.55); 
+ chassis.drive_to_point(-28.5, -20.55); 
  wait(0.2,sec);
  gap.set(true);                                    // gap pin 2
  wait(100,msec);
@@ -210,14 +210,15 @@ odom_constants();
  motornang.spinFor(fwd,200,deg,false);
  chassis.drive_to_point(-29,-21.4);
  chassis.turn_to_point(-15,-3);
- chassis.drive_to_point(-40, -35.7);
- chassis.drive_to_point(-42.5, -41.1);
+ chassis.drive_to_point(-39.8, -35.7);
+ chassis.drive_to_point(-43.2, -41.2);
  gap.set(true);                                       // gap pin 3
  wait(0.2, sec);
     khop.spinToPosition(600, deg,false);
  wait(0.1, sec);
  chassis.turn_to_angle(180,7);
- chassis.drive_to_point(-44, -27.4);
+ chassis.drive_to_point(-45.3, -27.7);
+ wait(0.3, sec);
  gap.set(false);
  Brain.Screen.printAt(1,160,"Pin 3: %.2f s\n", autonTimer.time(sec));
   wait(0.1, sec);
