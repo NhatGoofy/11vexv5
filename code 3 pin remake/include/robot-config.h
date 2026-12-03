@@ -33,6 +33,7 @@ extern motor motorup;    // piston giu lai
 extern rotation rotation15;
 extern motor toggle2;
 extern digital_out gap;
+extern digital_out gat;
 extern motor khop;
 
 

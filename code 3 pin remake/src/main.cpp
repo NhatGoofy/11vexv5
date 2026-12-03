@@ -403,7 +403,6 @@ void autonomous(void) {
 
   switch (current_auton_selection) {
     case 0:
-  
 
       // Toàn bộ bài auto của bạn:
       point_40();
@@ -446,14 +445,31 @@ void autonomous(void) {
 /*---------------------------------------------------------------------------*/
 
 void usercontrol(void) {
+   int buttonCount = 0;
+  bool buttonPressed = false;
   // User control code here, inside the loop
-  while (1) {
+while (1) {
     
-      if (Controller1.ButtonX.pressing()){
-        turn_test();
+     if (Controller1.ButtonX.pressing()){
+      if(!buttonPressed) {
+        buttonCount++;
+        buttonPressed = true;
+        if (buttonCount == 1){
+          gat.set(true);
+          wait(0.5,sec);
+        }
+        else if (buttonCount == 2){
+          gat.set(false);
+          buttonCount = 0;
+          wait(0.5, sec);
+      }
+    }
+    else {
+      buttonPressed = false;
+    }
       }
       if (Controller1.ButtonY.pressing()){
-        drive_test();
+        holonomic_odom_test();
     }
     if (Controller1.ButtonR2.pressing()) {
       motornang.spin(forward);
@@ -471,10 +487,10 @@ void usercontrol(void) {
      toggle2.stop();
     }
     if (Controller1.ButtonL2.pressing()){
-      gap.set(true);
+      gap.set(false);
     }
     else if (Controller1.ButtonB.pressing()){
-      gap.set(false);
+      gap.set(true);
     
     }
     if (Controller1.ButtonUp.pressing()){

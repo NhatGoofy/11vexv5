@@ -14,7 +14,7 @@ void default_constants(){
   ///chassis.set_heading_constants(6, 0.8, 0, 1.0, 0);
  // chassis.set_turn_constants(12, 0.3, .03, 3, 15); 
 // Each constant set is in the form of (maxVoltage, kP, kI, kD, startI).
- chassis.set_drive_constants(8, 0.9,0.0 , 6.8, 0.2);
+ chassis.set_drive_constants(12, 0.9,0.0 , 6.8, 0.2);
   chassis.set_heading_constants(5, 0.8, 0.0, 5.5, 0);
  // chassis.set_turn_constants(12, .4, .03, 3, 15);
   chassis.set_turn_constants(12, 0.3, 0.02, 2.05, 5);
@@ -237,4 +237,19 @@ void nhat(){
  motornang.spinFor(fwd,600,deg,false);
  
 
+}
+
+void point50(){
+  //chassis.set_coordinates(-61.8,0,270);
+  chassis.drive_to_point(-47.74, 0);
+  motornang.spinFor(reverse,350,deg,false);
+  chassis.turn_to_angle(0);
+  chassis.drive_to_point(-46,-18.26);
+  motornang.spinFor(fwd,200,deg,false);
+  wait(0.1, sec);
+  gap.set(true);
+  chassis.drive_to_point(-46, 7.41);
+
+  
+  
 }
